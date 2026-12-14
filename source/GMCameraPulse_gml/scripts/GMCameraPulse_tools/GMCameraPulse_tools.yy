@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMCameraPulse_tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMCameraPulse_tools",
+  "parent":{"name":"Scripts","path":"folders/Demo/Scripts.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_device_camera",
+  "name":"shd_device_camera",
+  "parent":{"name":"GMCameraPulse","path":"GMCameraPulse.yyp",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

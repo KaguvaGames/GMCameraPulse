@@ -1,0 +1,186 @@
+[gml_api]
+module GMCameraPulse;
+
+// GMCameraPulse: the player's heartbeat, from a fingertip on the back camera with the light on. Every beat as an event, beats
+// per minute, how good the signal is, and whether the finger is there and still.
+//
+// FOR PLAY ONLY. This is not a medical device: don't use it to measure, watch or judge anybody's health.
+//
+// It reads the pictures of GMCamera (an extension of its own, needed in the same game) and works on the device: no picture
+// and no heartbeat is kept or sent.
+//
+// Flow: camera_pulse_open(callback) in scripts/GMCameraPulse_tools opens the back camera, its light and the measuring in one
+// go; camera_pulse_close() ends all three. With a camera that you opened yourself: camera_pulse_start(camera).
+//
+// Functions return a CameraPulseError at once (Ok = 0); camera_pulse_last_error() explains the last failure.
+
+[global, bind = typed_gml]
+enum CameraPulseError : int32
+{
+    Ok = 0,
+    NotSupported = -1,       // GMCamera is not in this game
+    InvalidArgument = -2,
+    NoCamera = -3,           // not an open camera of GMCamera
+    Failed = -4
+}
+
+[global, bind = typed_gml]
+enum CameraPulseState : int32
+{
+    Off = 0,
+    NoFinger = 1,            // ask for a fingertip over the camera and its light
+    HoldStill = 2,           // the finger is there but moves
+    Searching = 3,           // still, and looking for the pulse: 4 to 10 seconds
+    Beating = 4              // beats are coming
+}
+
+[global, bind = typed_gml]
+enum CameraPulseEventType : int32
+{
+    StateChanged = 0,        // state is the new one
+    Beat = 1,
+    Ended = 2                // the camera was closed or lost: measuring is off
+}
+
+// What camera_pulse_test_finger puts in front of the made-up camera
+[global, bind = typed_gml]
+enum CameraPulseTestKind : int32
+{
+    Room = 0,                // no finger
+    Finger = 1,
+    RedThing = 2,            // as red as a finger, without a pulse
+    Moving = 3               // a finger that slips now and then
+}
+
+// The callback argument of camera_pulse_set_callback
+[global]
+class `[[CameraPulseEvent]]` prototype Object
+{
+    [field, type_hint = `CameraPulseEventType`]
+    property type : gmval { get; set; }
+    [field, type_hint = `CameraPulseState`]
+    property state : gmval { get; set; }
+    // Beats per minute, 0 unless state is Beating
+    [field] property bpm : real { get; set; }
+    // Beat: milliseconds since the beat before, 0 when that one is not known
+    [field] property interval_ms : real { get; set; }
+    // Beat: how long ago it was in the finger, as far as the pictures tell (mostly 100 to 250)
+    [field] property age_ms : real { get; set; }
+    // Ended: why
+    [field] property message : string { get; set; }
+}
+
+[global]
+class `[[CameraPulseInfo]]` prototype Object
+{
+    [field, type_hint = `CameraPulseState`]
+    property state : gmval { get; set; }
+    [field] property camera : int32 { get; set; }
+    // 0 unless state is Beating
+    [field] property bpm : real { get; set; }
+    // 0 to 1: how much one beat looks like the next. 0 unless state is Beating
+    [field] property quality : real { get; set; }
+    // Seconds in this state, for advice such as "press more softly" after a long search
+    [field] property state_seconds : real { get; set; }
+    // Beats since camera_pulse_start
+    [field] property beats : int32 { get; set; }
+    // Pictures since camera_pulse_start, and per second
+    [field] property pictures : int32 { get; set; }
+    [field] property fps : real { get; set; }
+    // The mean colour of the last picture, 0 to 255, to see why a finger isn't recognised
+    [field] property red : real { get; set; }
+    [field] property green : real { get; set; }
+    [field] property blue : real { get; set; }
+}
+
+// camera_pulse_test_series
+[global]
+class `[[CameraPulseTestResult]]` prototype Object
+{
+    [field, type_hint = `CameraPulseState`]
+    property state : gmval { get; set; }
+    [field] property bpm : real { get; set; }
+    [field] property quality : real { get; set; }
+    // Found, really there after the first one found, and found at the right moment
+    [field] property beats : int32 { get; set; }
+    [field] property real_beats : int32 { get; set; }
+    [field] property matched : int32 { get; set; }
+    // The worst difference to the real beats per minute
+    [field] property worst_bpm_error : real { get; set; }
+    // Seconds until the first beat, -1 = none
+    [field] property first_beat : real { get; set; }
+    // The share of the time with beats, 0 to 1
+    [field] property beating_share : real { get; set; }
+}
+
+[global, bind = typed_gml]
+function camera_pulse_get_version() : string;
+
+// GMCamera is in this game. Whether there is a camera with a light: device_camera_get_devices()
+[global, bind = typed_gml]
+function camera_pulse_is_supported() : bool;
+
+// Why the last function that returned an error did so. "" after a success
+[global, bind = typed_gml]
+function camera_pulse_last_error() : string;
+
+// callback(CameraPulseEvent), at the start of a later frame. Calling it again replaces the callback
+[global, bind = typed_gml]
+function camera_pulse_set_callback(callback : func);
+
+[global, bind = typed_gml]
+function camera_pulse_clear_callback();
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Measuring
+// ---------------------------------------------------------------------------------------------------------------------
+
+// camera: what device_camera_open returned. Its light should be on (device_camera_set_torch). Starts again when it runs already
+[global, bind = typed_gml]
+function camera_pulse_start(camera : int32) : int32;
+
+// The camera stays open. Ok too when nothing runs
+[global, bind = typed_gml]
+function camera_pulse_stop() : int32;
+
+// A CameraPulseState
+[global, bind = typed_gml]
+function camera_pulse_get_state() : int32;
+
+// Beats per minute, 0 unless the state is Beating
+[global, bind = typed_gml]
+function camera_pulse_get_bpm() : real;
+
+// Where in the beat the heart should be now: 0 = beating, 0.5 = half way to the next beat. Foretold from the last beats, so it
+// runs on smoothly between them. 0 unless the state is Beating
+[global, bind = typed_gml]
+function camera_pulse_get_phase() : real;
+
+// The wave of the last picture, from -1 to 1, to draw it. Every beat is a steep rise. 0 without a still finger
+[global, bind = typed_gml]
+function camera_pulse_get_wave() : real;
+
+[global, bind = typed_gml, type_hint = `CameraPulseInfo`]
+function camera_pulse_get_info() : gmval;
+
+// Measuring off, callback and test camera gone. Runs by itself when the game ends
+[global, bind = typed_gml]
+function camera_pulse_shutdown();
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Tests without a camera or a finger, on any platform
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Adds a made-up camera to GMCamera's list that shows a made-up fingertip. Open it with device_camera_open as
+// "ext:camera_pulse_test". false takes it away
+[global, bind = typed_gml]
+function camera_pulse_test_camera(on : bool) : int32;
+
+// What that camera sees: a CameraPulseTestKind, its beats per minute (30 to 220), and how noisy the pictures are (1 = like a phone)
+[global, bind = typed_gml]
+function camera_pulse_test_finger(kind : int32, bpm : real, noise : real) : int32;
+
+// Runs the same maths over a made-up series at once, without pictures: up to 120 seconds, 10 to 120 pictures a second.
+// seed: another one gives another series
+[global, bind = typed_gml, type_hint = `CameraPulseTestResult`]
+function camera_pulse_test_series(kind : int32, bpm : real, noise : real, seconds : real, fps : real, seed : int32) : gmval;
