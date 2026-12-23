@@ -1,3 +1,20 @@
+if (person != undefined)
+{
+    if (person.stage == "open")
+    {
+        open_page(1);
+        person.stage = "measure"; // the pulse page opens the back camera and its light; its Ended message ends the run
+    }
+    if (scene != undefined) { scene.step(); if (scene.pulse.error != "" && person.ended == "") person.ended = scene.pulse.error; }
+    if (person.step() && person.stage == "done")
+    {
+        if (scene != undefined) scene.clean();
+        scene = undefined;
+        person.stage = "over";
+        game_end();
+    }
+    exit;
+}
 if (page == 2) gp_step();
 else if (turn < 0 && autotest) { frames++; if (frames > 30) { turn = 0; frames = 0; open_page(order[0]); } exit; } // let the window appear
 else if (scene != undefined) scene.step();

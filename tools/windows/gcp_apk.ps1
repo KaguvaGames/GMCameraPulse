@@ -1,4 +1,4 @@
-param([string]$Out = "D:\gmcamerapulse_build\android", [switch]$Autotest, [string]$Jobs = "")
+param([string]$Out = "D:\gmcamerapulse_build\android", [switch]$Autotest, [switch]$Real, [string]$Jobs = "")
 # Builds the GMCameraPulse demo APK on this laptop, from a COPY of the project (never the repo folder).
 #   powershell -ExecutionPolicy Bypass -File tools\windows\gcp_apk.ps1
 # -Autotest: it tests itself and writes to logcat. -Jobs <GMJobs' project folder>: with GMJobs' threads.
@@ -37,6 +37,11 @@ if ($Autotest) {
     $kind = if ($Jobs) { 'autotest-jobs' } else { 'autotest' }
     $s = "$src\scripts\scr_gcp_demo\scr_gcp_demo.gml"
     [IO.File]::WriteAllText($s, [IO.File]::ReadAllText($s).Replace('DEMO_AUTOTEST false', 'DEMO_AUTOTEST true'))
+}
+if ($Real) {   # a person with the real camera: asks for it, measures 90 s, logs only the BPM and the quality
+    $kind = 'real'
+    $s = "$src\scripts\scr_gcp_demo\scr_gcp_demo.gml"
+    [IO.File]::WriteAllText($s, [IO.File]::ReadAllText($s).Replace('DEMO_REAL false', 'DEMO_REAL true'))
 }
 $pkg = "com.kaguva.gmcamerapulse"
 

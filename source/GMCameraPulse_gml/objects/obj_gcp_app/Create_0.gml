@@ -11,6 +11,9 @@ if (os_browser == browser_not_a_browser && os_type != os_android && os_type != o
 // then the log file, and the game ends
 autotest = DEMO_AUTOTEST || (os_browser == browser_not_a_browser && environment_get_variable("GMCAMERAPULSE_AUTOTEST") != "");
 for (var _i = 0; _i <= parameter_count(); _i++) if (string_pos("autotest", parameter_string(_i)) > 0) autotest = true;
+// With a person and the real camera (see GcpReal): DEMO_REAL in a phone build, or GMCAMERAPULSE_REAL=1
+person = undefined;
+if (!autotest && os_browser == browser_not_a_browser && (DEMO_REAL || environment_get_variable("GMCAMERAPULSE_REAL") != "")) person = new GcpReal();
 global.gcp_made_up = autotest; // an autotest never opens a real camera
 order = [2, 0, 1];
 turn = -1;
@@ -46,4 +49,4 @@ if (autotest) exception_unhandled_handler(function(_e)
     write_log($"{_text}{_e.longMessage}\nRESULT=FAIL\n");
     return 1;
 });
-else open_page(0);
+else if (person == undefined) open_page(0);

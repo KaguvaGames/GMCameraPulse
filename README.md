@@ -12,11 +12,11 @@ refreshes it). The pictures are looked at on the device and thrown away: nothing
 | Platform | State on 2026-12-13 |
 |---|---|
 | iOS 15+ | autotest **304 of 304** in the iOS simulator. Also **304 of 304 on an iPhone 13** (2026-12-13), and a real finger's heartbeat worked in the demo |
-| Android 6+ (arm64, armv7, x86_64) | autotest **304 of 304** on the emulator (Android 15). **Never run on a phone** |
+| Android 6+ (arm64, armv7, x86_64) | autotest **304 of 304** on the emulator (Android 15). On a **Pixel 9** (Android 17, 2026-12-22) a person allowed the camera and held a fingertip on it: 14 readings in 90 s, 50-54 BPM, quality up to 1.00 |
 | HTML5 | autotest **304 of 304** in headless Edge. **Never run on a phone.** It needs a browser that lets a page switch the light on: Chrome on Android does |
 | Windows x64, macOS, Linux x64 | they have no light beside a camera, but the extension runs there, with a made-up fingertip for building your game. Autotest **304 of 304** on each |
 
-**A real finger was tried once, in the demo on an iPhone 13.** Every count above used made-up fingertips. [TESTING.md](TESTING.md) says
+**Real fingers were tried twice: in the demo on an iPhone 13, and in a 90-second run on a Pixel 9.** Every count above used made-up fingertips. [TESTING.md](TESTING.md) says
 what was checked and has the list for a person with a phone.
 
 ## Quick start

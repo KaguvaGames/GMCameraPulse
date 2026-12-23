@@ -368,3 +368,68 @@ function gp_shutdown()
         return true;
     };
 }
+
+// ------------------------------------------------------------------------------------------------ with a person
+
+#macro GCP_REAL_SECONDS 90 // how long the real camera measures
+#macro GCP_REAL_ASK 180    // how long to wait for the answer to the camera question
+
+/// The run on a real phone with a person (DEMO_REAL, or GMCAMERAPULSE_REAL=1): asks for the camera, then measures and writes
+/// every 2 seconds only the BPM and the quality to gmcamerapulse_real_log.txt. Nothing of the picture is kept or sent.
+/// "Don't allow" or no answer ends it cleanly with RESULT=DENIED or RESULT=NOANSWER.
+function GcpReal() constructor
+{
+    lines = [];
+    stage = "ask"; // ask, open (obj_gcp_app opens the pulse page), measure, done
+    answer = undefined;
+    since = current_time;
+    next = 0;
+    bpms = [];
+    ended = "";
+    static say = function(_text, _result = "")
+    {
+        array_push(lines, _text);
+        show_debug_message("GCP: real " + _text + (_result == "" ? "" : " RESULT=" + _result));
+        var _all = "";
+        for (var _i = 0; _i < array_length(lines); _i++) _all += lines[_i] + "\n";
+        var _f = file_text_open_write("gmcamerapulse_real_log.txt");
+        file_text_write_string(_f, _all + (_result == "" ? "" : "RESULT=" + _result + "\n"));
+        file_text_close(_f);
+    };
+    static finish = function(_result)
+    {
+        stage = "done";
+        camera_pulse_close();
+        var _n = array_length(bpms), _median = 0;
+        if (_n > 0) { array_sort(bpms, true); _median = bpms[_n div 2]; }
+        say($"{_n} readings with a BPM, median {_median}", _result);
+    };
+    /// @returns {Bool} true when it has ended
+    static step = function()
+    {
+        var _s = (current_time - since) / 1000;
+        switch (stage)
+        {
+            case "ask":
+                if (is_undefined(answer)) { if (_s > GCP_REAL_ASK) finish("NOANSWER"); return stage == "done"; }
+                var _names = ["not determined", "denied", "restricted", "granted"], _p = answer.permission;
+                say($"camera permission: {is_numeric(_p) && _p >= 0 && _p < 4 ? _names[_p] : string(_p)} {answer.message}");
+                if (!answer.success || _p != DeviceCameraPermission.Granted) { finish("DENIED"); return true; }
+                stage = "open";
+                since = current_time;
+                return false;
+            case "measure":
+                if (ended != "") { say("the camera ended: " + ended); finish("FAIL"); return true; }
+                if (_s < next) return false;
+                next += 2;
+                var _i = camera_pulse_get_info(), _bpm = _i.state == CameraPulseState.Beating ? round(_i.bpm) : 0;
+                if (_bpm > 0) array_push(bpms, _bpm);
+                say($"t={round(_s)}s bpm={_bpm} quality={string_format(_i.quality, 1, 2)}");
+                if (_s >= GCP_REAL_SECONDS) { finish(array_length(bpms) >= 5 ? "PASS" : "NOREADING"); return true; }
+                return false;
+        }
+        return stage == "done";
+    };
+    say($"GMCameraPulse {camera_pulse_get_version()} on os {os_type}: asking for the camera");
+    if (device_camera_request_permission(method(self, function(_r) { answer = _r; })) != DeviceCameraError.Ok) { say("could not ask: " + device_camera_last_error()); finish("FAIL"); }
+}

@@ -38,3 +38,14 @@ Open the demo, page "The pulse". The line of small text has the numbers worth wr
 9. After three minutes: how warm is the light, and the phone?
 10. Android phones with several cameras at the back: is it the camera beside the light that has to be covered?
 11. Chrome on Android, and Safari on an iPhone (there the light may not be possible).
+
+## The run with a person on a Pixel 9 (2026-12-22)
+
+`tools/windows/gcp_apk.ps1 -Real` (on iOS: `GMCAMERAPULSE_REAL=1`) builds the demo so that it asks for the camera, then measures for
+90 s and writes only the BPM and the quality, every 2 s, to `gmcamerapulse_real_log.txt` and the log. "Don't allow" ends it with
+`RESULT=DENIED`. No picture is kept or sent.
+
+On the Pixel 9 the user allowed the camera. Nothing was measured for the first 56 s. That was the time it took to put the finger
+on, or a finger the detector didn't take; the run doesn't write the state, so it can't tell which. After that: 50-54 BPM, quality
+0.82-1.00, a short break at 66-72 s (the finger moved), 14 readings, median 53. There was no second measurement to compare with, so
+whether 53 was the right rate (and not half of it) is not checked.

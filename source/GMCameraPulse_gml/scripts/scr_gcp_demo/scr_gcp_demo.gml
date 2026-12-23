@@ -3,6 +3,7 @@
 #macro DEMO_W 1280
 #macro DEMO_H 720
 #macro DEMO_AUTOTEST false // the build scripts turn it on for phones, which have no environment variables
+#macro DEMO_REAL false     // the same for the run with a person and the real camera (gcp_apk.ps1 -Real)
 #macro DEMO_BACK #101821
 #macro DEMO_PANEL #1f2833
 #macro DEMO_TEXT #dce6f0
