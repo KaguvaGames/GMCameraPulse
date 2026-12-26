@@ -19,6 +19,19 @@ refreshes it). The pictures are looked at on the device and thrown away: nothing
 **Real fingers were tried twice: in the demo on an iPhone 13, and in a 90-second run on a Pixel 9.** Every count above used made-up fingertips. [TESTING.md](TESTING.md) says
 what was checked and has the list for a person with a phone.
 
+## When to use it
+
+**A good choice for:**
+
+- Small games where the player's own heartbeat sets the rhythm, with a fingertip on the phone's back camera.
+- Calm or scary moments that react to the heart and go on without it when the finger slips.
+
+**Better with something else:**
+
+- Health, fitness or medical use: it is for play only and was never checked against a medical device, so use a real one.
+- A heartbeat only for mood: a sound and an animation at a fixed speed need no camera and no permission.
+- Computers: they have no light beside the camera, so it only plays a made-up pulse there for testing.
+
 ## Quick start
 
 ```gml
