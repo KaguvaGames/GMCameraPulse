@@ -113,9 +113,9 @@ steep rise. `src/core/gcp_detector.cpp` has it all, without platform code.
 `tools/windows/gcp_build.ps1`, Linux `tools/linux/gcp_build.sh`, macOS `tools/mac/gcp_run_mac.sh`, Android
 `tools/windows/gcp_android.ps1` and `gcp_apk.ps1`, iOS `tools/mac/gcp_ios_build.sh`, browsers `tools/web/build_wasm.sh`.
 
-GMCameraPulse: free to use, also in games you sell. Your game's credits must say "Uses GMCameraPulse by Kaguva Games". See [LICENSE](LICENSE). No third-party code (GMCamera has its own licences).
+GMCameraPulse: free to use, also in games you sell. Your game's credits must say "Uses GMCameraPulse by Kaguva". See [LICENSE](LICENSE). No third-party code (GMCamera has its own licences).
 
 ## Support
 
-GMCameraPulse is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMCameraPulse is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
